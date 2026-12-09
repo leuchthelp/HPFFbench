@@ -357,20 +357,31 @@ class BenchmarkManager:
         )
 
     def set_striping(self) -> None:
+        if self.stripe_size is None and self.stripe_count is None:
+            return
+
         try:
             logger.info(
-                f"Setting stripe_size: {self.stripe_size} & stripe_count: {self.stripe_count} for {self.dir_path}"
+                f"Setting stripe_size: {self.stripe_size} & stripe_count: {self.stripe_count} for {self.dir_path.absolute()}"
+            )
+
+            stripe_size = (
+                f"-S {self.stripe_size}" if self.stripe_size is not None else ""
+            )
+            stripe_count = (
+                f"-c {self.stripe_count}" if self.stripe_count is not None else ""
             )
             subprocess.run(
                 [
                     "lfs",
-                    f"setstripe -S {self.stripe_size} -c {self.stripe_count} {self.dir_path.absolute()}",
+                    f"setstripe -E -1 {stripe_size} {stripe_count} {self.dir_path.absolute()}",
                 ],
                 text=True,
                 capture_output=True,
                 check=True,
+                shell=True,
             )
-        except FileNotFoundError:
+        except subprocess.CalledProcessError, FileNotFoundError:
             logger.warning(
                 "Failed to set striping information. Filesystem might not be supported"
             )

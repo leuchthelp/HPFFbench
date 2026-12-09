@@ -103,7 +103,7 @@ class Handler:
             logger.error(p.stderr)
             self.slurm_avail = True
         except FileNotFoundError:
-            pass
+            logger.warning("Slurm not found, continuing with local runs. Ensure you got enough ressources available on the node.")
 
         self.__check_paths()
         self.__capabilities = self.__determine_capabilities()

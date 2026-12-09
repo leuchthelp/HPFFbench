@@ -1,16 +1,16 @@
 tasks:
 - read-random-ND-ranged
+- read-random-ND-full-range
+- read
 formats:
 - zarr
-- hdf5
-- netcdf4
 languages:
 - py
 paths:
   path_to_benchmarks: configs/benchmarks
   path_to_profilers: configs/profilers
   path_to_tmp: tmp
-  path_to_root: /home/leuchtpc/Documents/HPFFbench
+  path_to_root: /work/ku0598/k203191/HPFFbench
   path_to_bm_results: results/general
   path_to_results: results
   path_res_profiling: results/profiling
@@ -18,14 +18,41 @@ iterations: 5
 runs:
   run16:
     X:
-    - - 134217728
+    - - 1342177280
     - []
+  run17:
+    X:
+    - - 1342177280
+    - - 8388608
+  run18:
+    X:
+    - - 1342177280
+    - - 4194304
+  run19:
+    X:
+    - - 1342177280
+    - - 2097152
+  run10:
+    X:
+    - - 1342177280
+    - - 1048576
+  run11:
+    X:
+    - - 1342177280
+    - - 524288
+  run12:
+    X:
+    - - 1342177280
+    - - 262144
 parallel: Both
 collective: false
 par_backend:
 - MPI
 ranks:
-- 4
+- 8
+- 16
+- 32
+- 64
 nodes:
 - 1
 variable_to_benchmark:
@@ -33,7 +60,7 @@ variable_to_benchmark:
 only_data: false
 no_caching: true
 use_spack_env: true
-max_processes: 20
+max_processes: 1
 slurm_options:
 - '
 
@@ -100,20 +127,13 @@ spack_env:
     install: true
 delete_envs: false
 paths_create: true
+stripe_size:
+- 1M
+- 4M
+- 16M
 profiler: false
 profilers:
 - scorep
 profiler_mode: manual
-stripe_size:
-- 1M
-- 2M
-- 4M
-- 8M
-- 16M
-stripe_count:
-- 1
-- 2
-- 4
-- 8
 xrun_params:
   max_number_access: 100
