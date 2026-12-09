@@ -314,6 +314,8 @@ class GlobalConfigLoader:
     runs: dict[str, Run]
     spack_envs: dict[str, SpackEnv]
     xrun_params: dict[str, Any]
+    stripe_size: list[str | None]
+    stripe_count: list[int | None]
 
     max_processes: int | None
     profiler: list[bool]
@@ -510,3 +512,11 @@ class GlobalConfigLoader:
         self.xrun_params = {}
         if "xrun_params" in self.config:
             self.xrun_params = self.config["xrun_params"]
+
+        self.stripe_size: list[str | None] = [None]
+        if "stripe_size" in self.config:
+            self.stripe_size = self.config["stripe_size"]
+
+        self.stripe_count: list[int | None] = [None]
+        if "stripe_count" in self.config:
+            self.stripe_count = self.config["stripe_count"]

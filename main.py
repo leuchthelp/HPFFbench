@@ -154,6 +154,8 @@ def main():
         "spack_env": spack_envs,
         "delete_envs": False,
         "paths_create": True,
+        "stripe_size": ["1M", "2M", "4M", "8M", "16M"],
+        "stripe_count": [1, 2, 4, 8],
         "profiler": False,
         "profilers": ["scorep"],
         "profiler_mode": "manual",

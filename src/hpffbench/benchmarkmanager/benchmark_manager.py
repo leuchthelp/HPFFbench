@@ -186,6 +186,8 @@ class BenchmarkManager:
         no_caching: bool,
         profiler: bool,
         profiler_config: ProfilerConfigLoader | None,
+        stripe_size: str | None,
+        stripe_count: int | None,
     ):
         paths = global_config.paths
 
@@ -220,6 +222,8 @@ class BenchmarkManager:
             else f"{self.format}-{self.language}"
         )
         self.extension = bm_config.extension
+        self.stripe_size: str | None = stripe_size
+        self.stripe_count: int | None = stripe_count
 
         if (
             isinstance(requested["par_backend"], str)
@@ -267,6 +271,8 @@ class BenchmarkManager:
             + str(self.var_to_bm)
             + str(self.collective)
             + str(self.nodes)
+            + str(self.stripe_size)
+            + str(self.stripe_count)
             + str(self.spack_manager.target)
             + str(self.spack_manager.additional)
             + str(self.spack_manager.compiler)
@@ -344,9 +350,32 @@ class BenchmarkManager:
             f"format: {self.format}, "
             f"iterations: {self.iterations}, "
             f"in env: {self.spack_manager.env_name}, "
+            f"with stripe_size: {self.stripe_size} if applicable, "
+            f"with stripe_count: {self.stripe_count} if applicable, "
             f'with profiler: {self.profiler} using "{profiler_config_msg}". '
             f"It will be stored in {self.use_path.absolute()}"
         )
+
+    def set_striping(self) -> None:
+        try:
+            logger.info(
+                f"Setting stripe_size: {self.stripe_size} & stripe_count: {self.stripe_count} for {self.dir_path}"
+            )
+            subprocess.run(
+                [
+                    "lfs",
+                    f"setstripe -S {self.stripe_size} -c {self.stripe_count} {self.dir_path.absolute()}",
+                ],
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+        except FileNotFoundError:
+            logger.warning(
+                "Failed to set striping information. Filesystem might not be supported"
+            )
+            self.stripe_count = None
+            self.stripe_size = None
 
     def run(self) -> tuple[str, BenchmarkManager]:
         """
@@ -376,6 +405,7 @@ class BenchmarkManager:
             shutil.rmtree(self.dir_path)
 
         self.dir_path.mkdir(parents=True)
+        self.set_striping()
 
         try:
             if self.show_metadata:
@@ -424,7 +454,7 @@ class BenchmarkManager:
             language = create_commands["lazy"]["language"]
             compile = create_commands["lazy"]["compile"]
         else:
-            create_command = str(create_commands[command_type])  # ty:ignore[invalid-key]
+            create_command = str(create_commands[command_type])  # ty: ignore[non-literal-typed-dict-key]
 
         # Create the file that contains code to create the given dataset
         create = create.replace("#MAIN", self.__replace_main(language))
@@ -635,7 +665,7 @@ class BenchmarkManager:
         if self.par_backend in run_commands:
             command_type = self.par_backend
 
-        run_command = str(run_commands[command_type])  # ty:ignore[invalid-key]
+        run_command = str(run_commands[command_type])  # ty: ignore[non-literal-typed-dict-key]
 
         # Create the executable to run the benchmark on a given file with
         execute = self.src.replace("#MAIN", self.__replace_main(self.language), 1)

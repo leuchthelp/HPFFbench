@@ -419,6 +419,8 @@ class Handler:
                 config_no_caching,
                 profilers,
                 slurm_options,
+                self.config.stripe_size,
+                self.config.stripe_count,
             )
 
             for combination in combinations:
@@ -429,6 +431,8 @@ class Handler:
                 no_caching = combination[4]
                 profiler_config = combination[5]
                 slurm_option = combination[6]
+                stripe_size = combination[7]
+                stripe_count = combination[8]
 
                 if not manager.initialized:
                     manager.initialize_env()
@@ -463,6 +467,8 @@ class Handler:
                     no_caching=no_caching,
                     profiler=profiler,
                     profiler_config=profiler_config,
+                    stripe_size=stripe_size,
+                    stripe_count=stripe_count,
                 )
 
                 self.__benchmarks.append((bm.id, bm))
@@ -617,6 +623,8 @@ class Handler:
             "entry_dtype": next(iter(benchmark.run_config.variables.values()))[
                 "datatype"
             ][0],
+            "stripe_size": benchmark.stripe_size,
+            "stripe_count": benchmark.stripe_count,
             "run_config": str(benchmark.run_config.variables),
             "entry_accessed_per_measure": (
                 ("iterations", "on_rank"),
