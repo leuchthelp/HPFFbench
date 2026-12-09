@@ -153,12 +153,17 @@ source: |
               combinations = []
               for _ in range(number_access):
                   slices: list[slice] = []
-                  for total_size in current.shape:
-                      size = total_size // rsize
-                      rstart = rank * size
-                      rend = rstart + size
+                  
+                  size = current.shape[0] // rsize
+                  rstart = rank * size
+                  rend = rstart + size
+                  slices.append(
+                      slice(rstart, rend, np.random.randint(low=1, high=size))
+                  )
+
+                  for total_size in current.shape[1:]:
                       slices.append(
-                          slice(rstart, rend, np.random.randint(low=1, high=size))
+                          slice(None, None, np.random.randint(low=1, high=total_size))
                       )
                   combinations.append(slices)
   
