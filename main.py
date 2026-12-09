@@ -131,8 +131,8 @@ def main():
 
     new_setup = {
         "tasks": [
-            "read-random-ND-ranged",
-            "read-random-ND-full-range",
+            #"read-random-ND-ranged",
+            #"read-random-ND-full-range",
             "read",
         ],
         "formats": ["zarr"],
@@ -149,12 +149,13 @@ def main():
         "only_data": False,
         "no_caching": True,
         "use_spack_env": True,
-        "max_processes": 1,
+        "max_processes": 20,
         "slurm_options": [slurm_options],
         "spack_env": spack_envs,
         "delete_envs": False,
         "paths_create": True,
         "stripe_size": ["1M", "4M", "16M"],
+        "stripe_count": [16],
         "profiler": False,
         "profilers": ["scorep"],
         "profiler_mode": "manual",
@@ -166,7 +167,7 @@ def main():
     with open(path_to_config, "w") as file:
         yaml.dump(new_setup, file, sort_keys=False)
 
-    Handler(path_to_config=path_to_config, log_lvl=logging.DEBUG)
+    Handler(path_to_config=path_to_config, log_lvl=logging.INFO)
 
 
 if __name__ == "__main__":

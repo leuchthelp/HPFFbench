@@ -361,7 +361,7 @@ class BenchmarkManager:
             return
 
         try:
-            logger.info(
+            logger.debug(
                 f"Setting stripe_size: {self.stripe_size} & stripe_count: {self.stripe_count} for {self.dir_path.absolute()}"
             )
 

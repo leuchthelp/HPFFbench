@@ -1,6 +1,4 @@
 tasks:
-- read-random-ND-ranged
-- read-random-ND-full-range
 - read
 formats:
 - zarr
@@ -131,6 +129,8 @@ stripe_size:
 - 1M
 - 4M
 - 16M
+stripe_count:
+- 16
 profiler: false
 profilers:
 - scorep
