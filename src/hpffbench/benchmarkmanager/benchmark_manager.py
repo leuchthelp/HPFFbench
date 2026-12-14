@@ -371,15 +371,19 @@ class BenchmarkManager:
             stripe_count = (
                 f"-c {self.stripe_count}" if self.stripe_count is not None else ""
             )
+
             subprocess.run(
                 [
-                    "lfs",
-                    f"setstripe -E -1 {stripe_size} {stripe_count} {self.dir_path.absolute()}",
+                    f"lfs setstripe -E -1 {stripe_size} {stripe_count} {self.dir_path.absolute()}",
                 ],
                 text=True,
                 capture_output=True,
                 check=True,
-                shell=True,
+                shell=True
+            )
+
+            logger.debug(
+                f"command run: lfs setstripe -E -1 {stripe_size} {stripe_count} {self.dir_path.absolute()}"
             )
         except subprocess.CalledProcessError, FileNotFoundError:
             logger.warning(
