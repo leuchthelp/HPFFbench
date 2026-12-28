@@ -623,8 +623,8 @@ class Handler:
             "entry_dtype": next(iter(benchmark.run_config.variables.values()))[
                 "datatype"
             ][0],
-            "stripe_size": benchmark.stripe_size,
-            "stripe_count": benchmark.stripe_count,
+            "stripe_size": "Default" if benchmark.stripe_size is None else benchmark.stripe_size,
+            "stripe_count": "Default" if benchmark.stripe_count is None else benchmark.stripe_count,
             "run_config": str(benchmark.run_config.variables),
             "entry_accessed_per_measure": (
                 ("iterations", "on_rank"),
